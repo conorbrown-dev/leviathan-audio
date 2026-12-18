@@ -39,13 +39,13 @@ macro_rules! export_vst3 {
 
         #[cfg(target_os = "macos")]
         #[no_mangle]
-        pub extern "system" fn BundleEntry(_bundle: *mut ::std::ffi::c_void) -> bool {
+        pub extern "system" fn bundleEntry(_bundle: *mut ::std::ffi::c_void) -> bool {
             true
         }
 
         #[cfg(target_os = "macos")]
         #[no_mangle]
-        pub extern "system" fn BundleExit() -> bool {
+        pub extern "system" fn bundleExit() -> bool {
             true
         }
 
