@@ -1,0 +1,16 @@
+[package]
+name = "leviathan"
+description = "A slim Rust framework for building VST3 guitar amp sims and effects"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["vst3"]
+vst3 = ["dep:vst3"]
+
+[dependencies]
+leviathan-dsp = { path = "../leviathan-dsp", version = "0.1.0" }
+vst3 = { version = "0.3", optional = true }

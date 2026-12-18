@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  # Steinberg's VST3 SDK (MIT licensed). Only its validator is built, to test the plugin.
+  VST3_SDK_TAG: v3.8.1_build_84
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Bundle the demo plugin
+        run: cargo xtask bundle leviathan-amp --release
+
+      - name: Cache the VST3 validator
+        id: validator-cache
+        uses: actions/cache@v4
+        with:
+          path: validator-bin
+          key: vst3-validator-${{ runner.os }}-${{ env.VST3_SDK_TAG }}
+
+      - name: Build the VST3 validator
+        if: steps.validator-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$VST3_SDK_TAG" https://github.com/steinbergmedia/vst3sdk.git sdk
+          cd sdk
+          git submodule update --init --depth 1 base cmake pluginterfaces public.sdk
+          # The editor host sample needs GTK on Linux and isn't needed for validation.
+          rm -rf public.sdk/samples/vst-hosting/editorhost
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF \
+            -DSMTG_ENABLE_VST3_HOSTING_EXAMPLES=ON \
+            -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF \
+            -DSMTG_RUN_VST_VALIDATOR=OFF
+          cmake --build build --config Release --target validator --parallel
+          mkdir -p ../validator-bin
+          find build/bin -type f \( -name validator -o -name validator.exe \) -exec cp {} ../validator-bin/ \;
+          ls ../validator-bin
+
+      - name: Validate the demo plugin
+        run: |
+          validator=$(ls validator-bin/validator*)
+          "$validator" "target/bundled/Leviathan Amp.vst3"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leviathan-amp-${{ runner.os }}
+          path: target/bundled/
