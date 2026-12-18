@@ -23,17 +23,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "leviathan-amp"
-version = "0.1.0"
-dependencies = [
- "leviathan",
-]
-
-[[package]]
 name = "leviathan-dsp"
 version = "0.1.0"
 dependencies = [
  "realfft",
+]
+
+[[package]]
+name = "leviathan-test-gain"
+version = "0.1.0"
+dependencies = [
+ "leviathan",
 ]
 
 [[package]]

@@ -7,7 +7,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  # Steinberg's VST3 SDK (MIT licensed). Only its validator is built, to test the plugin.
+  # Steinberg's VST3 SDK (MIT licensed). Only its validator is built, to test the wrapper.
   VST3_SDK_TAG: v3.8.1_build_84
 
 jobs:
@@ -40,8 +40,8 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
-      - name: Bundle the demo plugin
-        run: cargo xtask bundle leviathan-amp --release
+      - name: Bundle the test plugin
+        run: cargo xtask bundle leviathan-test-gain --release
 
       - name: Cache the VST3 validator
         id: validator-cache
@@ -68,12 +68,12 @@ jobs:
           find build/bin -type f \( -name validator -o -name validator.exe \) -exec cp {} ../validator-bin/ \;
           ls ../validator-bin
 
-      - name: Validate the demo plugin
+      - name: Validate the test plugin
         run: |
           validator=$(ls validator-bin/validator*)
-          "$validator" "target/bundled/Leviathan Amp.vst3"
+          "$validator" "target/bundled/Leviathan Test Gain.vst3"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: leviathan-amp-${{ runner.os }}
+          name: leviathan-test-gain-${{ runner.os }}
           path: target/bundled/

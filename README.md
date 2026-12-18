@@ -11,7 +11,7 @@ It's licensed **MIT OR Apache-2.0**, so plugins built on it can be sold closed-s
 | --- | --- |
 | `leviathan-dsp` | Building blocks with no plugin-format code in them: filters, oversampling, waveshapers, a tone stack model, cabinet convolution, a noise gate, a delay line and parameter smoothing. |
 | `leviathan` | The plugin side: the `Plugin` and `Params` traits, parameter types, saving and loading state, and the VST3 wrapper (`export_vst3!`). It re-exports `leviathan-dsp` as `leviathan::dsp`. |
-| `plugins/leviathan-amp` | A small high-gain amp built on both, as a working example. It passes Steinberg's VST3 validator. |
+| `testing/leviathan-test-gain` | A minimal gain plugin used only to test the VST3 wrapper with Steinberg's validator. It isn't meant to ship. |
 | `xtask` | `cargo xtask bundle <crate>` packs a built plugin into a `.vst3` folder. |
 
 ### The DSP blocks
@@ -113,10 +113,10 @@ How the pieces fit:
 
 ```sh
 cargo test --workspace
-cargo xtask bundle leviathan-amp --release
+cargo xtask bundle <your-plugin-crate> --release
 ```
 
-The bundle lands in `target/bundled/Leviathan Amp.vst3`. Copy it to your VST3 folder:
+The bundle lands in `target/bundled/<Your Plugin Name>.vst3`, named from the crate (`my-amp` becomes `My Amp`). Copy it to your VST3 folder:
 
 - Windows: `C:\Program Files\Common Files\VST3`
 - macOS: `~/Library/Audio/Plug-Ins/VST3`
@@ -127,8 +127,7 @@ On macOS, plugins you sell need signing and notarising; that isn't set up here.
 ## Testing with Steinberg's validator
 
 CI builds the validator from the [VST3 SDK](https://github.com/steinbergmedia/vst3sdk)
-(MIT licensed) on Windows, macOS and Linux and runs it against the demo amp. The amp passes
-the normal run (47 tests) and the extensive run (`-e`, 537 tests).
+(MIT licensed) on Windows, macOS and Linux and runs it against the test gain plugin.
 
 ## Licensing
 
@@ -149,8 +148,7 @@ Everything it depends on is under permissive licences:
 | `realfft`, `rustfft` | MIT / MIT OR Apache-2.0 | FFTs for convolution |
 | `num-complex`, `num-traits`, `num-integer`, `primal-check`, `strength_reduce`, `transpose` | MIT OR Apache-2.0 | used by `rustfft` |
 
-The demo amp's cabinet is generated from filters in code, not recorded, so there's no impulse
-response file whose licence needs checking. If you add recorded impulse responses later, check
+No impulse response files are included. If you add recorded impulse responses later, check
 each one's licence before you ship it.
 
 The `vst3-sys` crate is GPL-licensed and is deliberately not used.

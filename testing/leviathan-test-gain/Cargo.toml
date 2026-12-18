@@ -1,6 +1,6 @@
 [package]
-name = "leviathan-amp"
-description = "A small demo guitar amp plugin built with Leviathan"
+name = "leviathan-test-gain"
+description = "A minimal gain plugin that CI runs through Steinberg's VST3 validator to test the Leviathan wrapper"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -101,7 +101,7 @@ fn library_file(lib_name: &str) -> String {
     }
 }
 
-/// "leviathan-amp" becomes "Leviathan Amp".
+/// "leviathan-test-gain" becomes "Leviathan Test Gain".
 fn display_name(package: &str) -> String {
     package
         .split(['-', '_'])

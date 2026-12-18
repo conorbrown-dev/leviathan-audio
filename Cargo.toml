@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/leviathan", "crates/leviathan-dsp", "plugins/leviathan-amp", "xtask"]
+members = ["crates/leviathan", "crates/leviathan-dsp", "testing/leviathan-test-gain", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
