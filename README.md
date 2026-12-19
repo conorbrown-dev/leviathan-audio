@@ -124,6 +124,38 @@ The bundle lands in `target/bundled/<Your Plugin Name>.vst3`, named from the cra
 
 On macOS, plugins you sell need signing and notarising; that isn't set up here.
 
+## Using Leviathan from your own repository
+
+A plugin doesn't have to live in this repo. In its own workspace:
+
+1. Depend on the library from Git:
+
+   ```toml
+   [dependencies]
+   leviathan = { git = "https://github.com/conorbrown-dev/leviathan-audio", branch = "main" }
+   ```
+
+   `cargo update -p leviathan` pulls the newest `main` later.
+2. Copy this repo's `xtask` folder into the workspace and add it as a member. It has no
+   dependencies. It reads `version`, `edition` and `license` from your workspace's
+   `[workspace.package]` table, so set those three.
+3. Add the alias from this repo's `.cargo/config.toml`, so `cargo xtask bundle <your-crate> --release`
+   works there too. The bundle lands in your workspace's `target/bundled`.
+
+Give the plugin crate `crate-type = ["cdylib", "rlib"]`: the `cdylib` is what hosts load, and
+the `rlib` lets tests and examples create the plugin type directly and run audio through it
+with `AudioBuffer::from_slices`.
+
+## What it doesn't do yet
+
+- **No plugin window.** Hosts show their own generic panel of the parameters.
+- **Saved state is parameter values only.** Anything else, such as which impulse response file
+  was loaded, isn't saved with a project yet.
+- **32-bit float audio only.** Hosts running at 64 bits convert for you.
+- **VST3 only.** No standalone app, CLAP or Audio Unit.
+- **The same channel count in and out**, mono or stereo.
+- **No macOS signing or notarising** (see above).
+
 ## Testing with Steinberg's validator
 
 CI builds the validator from the [VST3 SDK](https://github.com/steinbergmedia/vst3sdk)
@@ -136,8 +168,10 @@ you to publish your plugin's source code. Each asks you to keep its copyright an
 with what you ship, for example in an "about" box or a licences file.
 
 It was written from scratch for this purpose. No code was taken from JUCE or from the earlier
-AGPL port of JUCE, which lives on this repo's `juce-port` branch and is a separate work under
-its own licence. The DSP comes from published papers and textbook methods, credited above.
+AGPL port of JUCE, which now lives in its own repository,
+[conorbrown-dev/juce-rust-port](https://github.com/conorbrown-dev/juce-rust-port), and is a
+separate work under its own licence. (This repo's `juce-port` branch is an older copy of it,
+due to be deleted.) The DSP comes from published papers and textbook methods, credited above.
 
 Everything it depends on is under permissive licences:
 

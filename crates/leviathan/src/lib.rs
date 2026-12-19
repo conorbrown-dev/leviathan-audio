@@ -8,9 +8,9 @@
 //! ```ignore
 //! use leviathan::prelude::*;
 //!
-//! #[derive(Default)]
 //! struct GainParams { gain: FloatParam }
-//! // ... implement Params for GainParams and Plugin for your plugin, then:
+//! // ... implement Default for GainParams (building each parameter), Params for GainParams
+//! // and Plugin for your plugin type (see the README for a whole example), then:
 //! leviathan::export_vst3!(MyGain);
 //! ```
 
